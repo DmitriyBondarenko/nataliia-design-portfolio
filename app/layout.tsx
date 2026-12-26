@@ -9,10 +9,26 @@ const interTight = Inter_Tight({
   display: "swap",
 });
 
+const title = "Nataliia Bondarenko — Creative & Motion Designer";
+const description =
+  "Дизайн та монтаж відео для соцмереж: рекламні креативи, упаковка Instagram, презентації, Reels. Прайс і кейси кожної послуги.";
+
 export const metadata: Metadata = {
-  title: "Nataliia Bondarenko — Creative & Motion Designer",
-  description:
-    "Дизайн та монтаж відео для соцмереж: рекламні креативи, упаковка Instagram, презентації, Reels. Прайс і кейси кожної послуги.",
+  metadataBase: new URL("https://nb-design.com.ua"),
+  title,
+  description,
+  // Link preview in messengers and social networks. After changing the image,
+  // give the file a new name: they cache previews by URL.
+  openGraph: {
+    type: "website",
+    url: "/",
+    locale: "uk_UA",
+    siteName: "NB Design",
+    title,
+    description,
+    images: [{ url: "/og.jpg", width: 1200, height: 630, alt: title }],
+  },
+  twitter: { card: "summary_large_image" },
   icons: {
     icon: { url: "/icon.svg", type: "image/svg+xml" },
     apple: "/apple-touch-icon.png",

@@ -167,3 +167,29 @@
     width: 100%;
   }
 }
+
+/* cqh = height of the <Snow> layer, so flakes cross panels of any height. */
+@keyframes snow-fall {
+  from {
+    transform: translate3d(0, -8px, 0) rotate(0deg);
+  }
+  to {
+    transform: translate3d(var(--snow-drift), calc(100cqh + 8px), 0)
+      rotate(var(--snow-spin));
+  }
+}
+
+/* Over the drift, off the button's edge, then down. */
+@keyframes snowball-roll {
+  40% {
+    transform: translate(-42px, -9px) rotate(-150deg);
+  }
+  60% {
+    transform: translate(-80px, 8px) rotate(-270deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-104px, 110px) rotate(-420deg);
+    opacity: 0;
+  }
+}

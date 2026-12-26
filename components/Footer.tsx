@@ -1,10 +1,12 @@
 import { ArrowUpRightIcon } from "./icons";
+import { Snow } from "./Snow";
 
 export function Footer() {
   return (
     <section id="contact" data-screen-label="Contact" className="px-3.5 pt-3.5 pb-[clamp(20px,3vw,34px)]">
       <div className="relative overflow-hidden rounded-panel-lg bg-ink-deep px-[clamp(22px,5vw,72px)] py-[clamp(36px,7vw,96px)]">
         <div className="footer-glow pointer-events-none absolute inset-0" />
+        <Snow />
         <div className="relative">
           <span className="text-[24px] max-sm:text-[22px] text-bronze">✳︎</span>
           <h2 className="m-0 mt-4 text-[clamp(38px,9vw,108px)] leading-[0.95] font-normal tracking-[-0.04em] text-bg-base">

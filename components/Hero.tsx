@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { ArrowUpRightIcon, CloseIcon, MenuIcon } from "./icons";
 import { MediaPlaceholder } from "./MediaPlaceholder";
+import { Snow, SnowCap } from "./Snow";
 
 const NAV_LINKS = [
   { href: "#about", label: "Про мене" },
@@ -31,6 +32,7 @@ export function Hero() {
           />
         </div>
         <div className="scrim-hero pointer-events-none absolute inset-0" />
+        <Snow />
 
         <nav
           className={`glass-nav pointer-events-auto relative z-[3] m-4 flex flex-col overflow-hidden lg:rounded-pill ${
@@ -107,8 +109,9 @@ export function Hero() {
             </p>
             <a
               href="#services"
-              className="group pointer-events-auto flex items-center gap-3.5 rounded-pill bg-bronze-deep py-2 pr-2 pl-6 text-[20px] max-sm:text-[18px] text-bg-base transition-colors hover:bg-bg-base hover:text-ink"
+              className="group pointer-events-auto relative flex items-center gap-3.5 rounded-pill bg-bronze-deep py-2 pr-2 pl-6 text-[20px] max-sm:text-[18px] text-bg-base transition-colors hover:bg-bg-base hover:text-ink touch-pan-y has-[[data-snow]]:hover:bg-bronze-deep has-[[data-snow]]:hover:text-bg-base"
             >
+              <SnowCap />
               Переглянути послуги
               <span className="flex h-10 w-10 items-center justify-center rounded-pill bg-bg-base text-bronze-deep transition-colors group-hover:bg-bronze group-hover:text-bg-base">
                 <ArrowUpRightIcon size={20} />

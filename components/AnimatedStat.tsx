@@ -14,7 +14,7 @@ function formatThousands(n: number) {
 
 // Counts up from 0 to the number in `value` (e.g. "2800+" -> 0..2800, "+" kept
 // static) once the card scrolls into view. Skips the animation entirely under
-// prefers-reduced-motion, per README § "Interactions & Behavior".
+// prefers-reduced-motion.
 export function AnimatedStat({ value }: { value: string }) {
   const match = value.match(/^(\d+)(.*)$/);
   const target = match ? parseInt(match[1], 10) : null;

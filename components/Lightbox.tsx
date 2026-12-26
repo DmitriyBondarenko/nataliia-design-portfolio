@@ -31,6 +31,15 @@ export function Lightbox({
     onNavigate((index + 1) % items.length);
   }
 
+  // Hands focus back to whatever opened the lightbox. Must stay above the
+  // effect that moves focus to the close button.
+  useEffect(() => {
+    const opener = document.activeElement;
+    return () => {
+      if (opener instanceof HTMLElement) opener.focus({ preventScroll: true });
+    };
+  }, []);
+
   useEffect(() => {
     closeRef.current?.focus();
     function onKeyDown(e: KeyboardEvent) {

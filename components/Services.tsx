@@ -129,10 +129,13 @@ export function Services() {
     }
     setTouchStartX(null);
   }
-  function onGalleryKeyDown(e: KeyboardEvent) {
+  function onGalleryKeyDown(e: KeyboardEvent<HTMLElement>) {
     if (pages <= 1) return;
+    if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+    // The focused example unmounts with its page, so keep focus on the gallery.
+    e.currentTarget.focus();
     if (e.key === "ArrowLeft") prevPage();
-    if (e.key === "ArrowRight") nextPage();
+    else nextPage();
   }
 
   // Shared between the desktop side panel and the mobile inline preview
@@ -184,9 +187,13 @@ export function Services() {
               onTouchEnd(e);
               setIsPaused(false);
             }}
-            onFocus={() => setIsPaused(true)}
+            // Keyboard focus only: a clicked example gets focus back when the
+            // lightbox closes, and that must not leave the gallery paused.
+            onFocus={(e) => {
+              if (e.target.matches(":focus-visible")) setIsPaused(true);
+            }}
             onBlur={() => setIsPaused(false)}
-            className="relative overflow-hidden rounded-frame bg-ink/6 outline-none"
+            className="relative overflow-hidden rounded-frame bg-ink/6 outline-bronze-deep focus-visible:outline-3 focus-visible:outline-offset-2 not-focus-visible:outline-none"
           >
             <div
               className="flex items-stretch transition-transform duration-[480ms] ease-[cubic-bezier(0.65,0.05,0.36,1)]"
@@ -196,10 +203,12 @@ export function Services() {
               }}
             >
               {pageItems.map((item, i) => (
-                <div
+                <button
                   key={item.id}
+                  type="button"
+                  aria-haspopup="dialog"
                   onClick={() => setLightboxIndex(currentPage * perPage + i)}
-                  className={`relative min-w-0 flex-none ${
+                  className={`relative min-w-0 flex-none outline-none after:pointer-events-none after:absolute after:inset-0 after:rounded-frame after:border-bronze-deep focus-visible:after:border-4 ${
                     item.kind === "video" ? "cursor-pointer" : "cursor-zoom-in"
                   }`}
                   style={{
@@ -215,7 +224,7 @@ export function Services() {
                     poster={item.poster}
                     fill
                   />
-                </div>
+                </button>
               ))}
             </div>
 

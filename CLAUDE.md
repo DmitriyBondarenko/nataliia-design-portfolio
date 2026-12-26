@@ -17,10 +17,12 @@ node scripts/build-media-manifest.mjs  # regenerate the manifest by hand, e.g. w
 
 - There are no tests.
 - Do not switch `npm start` back to `next start`: it refuses to run with `output: "export"`.
+- If `npm run dev` fails to resolve the Google font while `npm run build` works, the dev cache is stale: remove `.next/dev`.
 
 ## Deployment
 
-- Cloudflare builds with `npm ci` and serves `out/` as static assets (`wrangler.jsonc`). The build has failed more than once because `package-lock.json` drifted from `package.json`. After a dependency change, check that `npm ci && npm run build` passes locally.
+- A push to `main` deploys to https://nb-design.com.ua in about a minute. The build status shows up as the "Workers Builds" check on the commit. If a push has no such check, look at Settings → Build in Cloudflare: the Git connection may be lost.
+- Cloudflare builds with `npm ci` and serves `out/` as static assets (`wrangler.jsonc`). The build has failed more than once because `package-lock.json` drifted from `package.json`. After a dependency change, check that `npm ci && npm run build` passes locally. Node is pinned in `.node-version`, which Cloudflare reads too.
 - Static export means no server features: no API routes, server actions, middleware or image optimization (`images.unoptimized`). Commit images already sized and compressed as WebP.
 
 ## Architecture
@@ -49,10 +51,24 @@ To add a case, drop in the files, raise `count` if there is no free slot, and co
 - Items per gallery page come from the media ratio through `perPageFor()`. A new `Ratio` needs a decision there.
 - Only the service with key `design` has the 9:16 / 4:5 toggle, backed by `mediaByFormat`. The two sets must never mix.
 - The 4-second auto-advance is set in two places that must match: the `setTimeout` and the `rail-fill_4000ms` animation class on the progress rail.
-- Auto-advance pauses on hover, focus, touch and while the lightbox is open, and is off under `prefers-reduced-motion`.
+- Auto-advance pauses on hover, keyboard focus, touch and while the lightbox is open, and is off under `prefers-reduced-motion`. Only `:focus-visible` counts as focus: the lightbox returns focus to the example that opened it, and after a mouse click that must not keep the gallery paused.
+
+### Seasonal snow
+
+`Snow.tsx` exports `Snow` (falling flakes in Hero and Footer) and `SnowCap` (the snowdrift on the Hero button that wipes off under the pointer). Both render only from December to February.
+
+- The season is checked in the visitor's browser because the page is prerendered. The static HTML never contains snow, so check it in a browser, with a mocked date outside the season.
+- `SnowCap` is drawn for a 56px-high pill button and mirrored below the `sm` breakpoint, where the snowball would cover the name.
+- While `[data-snow]` is present, the Hero button keeps its dark fill on hover; otherwise white snow disappears on the white hover state.
+
+### Metadata and icons
+
+- Icons are listed by hand in `metadata.icons` in `app/layout.tsx`, so Next.js ignores an `app/icon.*` file. The set is `app/favicon.ico`, `public/icon.svg` and two identical `public/apple-touch-icon*.png` files (iOS requests the `-precomposed` one by itself). Update all of them together.
+- `public/og.jpg` (1200×630) is the link preview image. Messengers cache it by URL, so give a changed image a new file name.
 
 ## Styling
 
+- There is no dark theme. `colorScheme: "only light"` in `app/layout.tsx` stops Safari and Chrome from recoloring the page in dark mode; do not drop the `only`.
 - Design tokens (colors, radii) are CSS variables in `app/globals.css`, exposed to Tailwind through `@theme inline`. A new token must be added in both blocks.
 - The glass, scrim and glow classes in `globals.css` and some classes in components repeat token colors as raw `rgba`/hex, so changing a token does not update them.
 - `--color-tally` (red) is reserved for video markers. The accent is `bronze` / `bronze-deep`.

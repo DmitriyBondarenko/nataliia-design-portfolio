@@ -14,6 +14,7 @@ export const metadata: Metadata = {
   description:
     "Дизайн та монтаж відео для соцмереж: рекламні креативи, упаковка Instagram, презентації, Reels. Прайс і кейси кожної послуги.",
   icons: {
+    icon: { url: "/icon.svg", type: "image/svg+xml" },
     apple: "/apple-touch-icon.png",
   },
 };

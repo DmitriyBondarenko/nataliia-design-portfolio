@@ -9,6 +9,7 @@ import {
   type ReactNode,
   type TouchEvent,
 } from "react";
+import { flushSync } from "react-dom";
 import {
   SERVICE_TABS,
   mediaForService,
@@ -96,6 +97,40 @@ export function Services() {
     }
     lightboxWasOpenRef.current = lightboxOpen;
   }, [lightboxOpen]);
+
+  // Direct links: /#decks opens "Презентації" and scrolls to it. Waits a frame
+  // so the page is laid out, and renders the card before scrolling to it.
+  useEffect(() => {
+    let frame = 0;
+    function openFromHash() {
+      const key = window.location.hash.slice(1);
+      const target = SERVICE_TABS.find((t) =>
+        t.services.some((s) => s.key === key)
+      );
+      if (!target) return;
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        flushSync(() => {
+          setTabId(target.id);
+          setSvcIndex(target.services.findIndex((s) => s.key === key));
+          setPage(0);
+        });
+        // On desktop the gallery starts level with the first card, so scroll to
+        // the whole column: going to the third card would cut the gallery off.
+        const card = document.getElementById(key);
+        const desktop = window.matchMedia("(min-width: 768px)").matches;
+        (desktop ? card?.parentElement : card)?.scrollIntoView({
+          behavior: "instant",
+        });
+      });
+    }
+    openFromHash();
+    window.addEventListener("hashchange", openFromHash);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("hashchange", openFromHash);
+    };
+  }, []);
 
   function selectTab(id: ServiceTabId) {
     setTabId(id);
@@ -352,14 +387,15 @@ export function Services() {
         </div>
 
         <div className="mt-4 grid grid-cols-1 items-stretch gap-4 md:grid-cols-[repeat(auto-fit,minmax(320px,1fr))]">
-          <div className="flex flex-col gap-2.5">
+          <div className="flex scroll-mt-6 flex-col gap-2.5">
             {tab.services.map((sv, i) => {
               const open = i === svcIndex;
               return (
                 <Reveal
                   key={sv.key}
+                  id={sv.key}
                   delay={i * 70}
-                  className={`overflow-hidden rounded-card border transition-colors duration-200 ${
+                  className={`scroll-mt-14 overflow-hidden rounded-card border transition-colors duration-200 ${
                     open
                       ? "border-bronze/50 bg-white"
                       : "border-ink/8 bg-[#F6F5F2] hover:bg-white"
@@ -374,8 +410,13 @@ export function Services() {
                     <span className="text-[18px] tracking-[0.12em] text-label-lightest">
                       {pad(i)}
                     </span>
-                    <span className="flex-1 text-[clamp(22px,1.7vw,24px)] max-sm:text-[20px] font-medium tracking-[-0.02em]">
-                      {sv.title}
+                    <span className="flex-1">
+                      <span className="block text-[clamp(22px,1.7vw,24px)] max-sm:text-[20px] leading-[1.25] font-medium tracking-[-0.02em]">
+                        {sv.title}
+                      </span>
+                      <span className="mt-1 block text-[18px] max-sm:text-[15px] text-label">
+                        {sv.priceHint}
+                      </span>
                     </span>
                     <span
                       className={`flex h-8.5 w-8.5 flex-none items-center justify-center rounded-pill border border-ink/18 ${

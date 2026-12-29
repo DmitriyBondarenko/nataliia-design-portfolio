@@ -23,7 +23,8 @@ node scripts/build-media-manifest.mjs  # regenerate the manifest by hand, e.g. w
 
 - A push to `main` deploys to https://nb-design.com.ua in about a minute. The build status shows up as the "Workers Builds" check on the commit. If a push has no such check, look at Settings → Build in Cloudflare: the Git connection may be lost.
 - Cloudflare builds with `npm ci` and serves `out/` as static assets (`wrangler.jsonc`). The build has failed more than once because `package-lock.json` drifted from `package.json`. After a dependency change, check that `npm ci && npm run build` passes locally. Node is pinned in `.node-version`, which Cloudflare reads too.
-- Static export means no server features: no API routes, server actions, middleware or image optimization (`images.unoptimized`). Commit images already sized and compressed as WebP.
+- Static export means no server features: no API routes, server actions, middleware or image optimization (`images.unoptimized`). Commit images already sized and compressed as WebP: 9:16 cases at 1080px wide, Instagram grids at 2160px.
+- `worker/index.js` serves `/media/*.mp4` in byte ranges, because Cloudflare static assets ignore the `Range` header and Safari needs it to play video. It does not run under `npm start`; to check it, build and run `npx wrangler dev`, then `curl -H "Range: bytes=0-1"` must return 206. Inside the Worker the asset has no `Content-Length`, so the size comes from reading the file.
 
 ## Architecture
 
@@ -47,6 +48,8 @@ To add a case, drop in the files, raise `count` if there is no free slot, and co
 
 `Services.tsx` holds the state for tabs, the open service card, the gallery and the lightbox. Things that are easy to break:
 
+- Every service has a direct link: `/#<key>` (for example `/#decks`) opens its card and scrolls to it. The `key` is also the card's element id, so renaming a key breaks links already sent to clients, and a key must not repeat a section id.
+- `priceHint` on the closed card is written by hand. Change it together with `prices`.
 - `showcaseContent` is rendered twice: inline in the open card on mobile (`md:hidden`) and as a side panel on desktop (`hidden md:flex`). Check both layouts after a change.
 - Items per gallery page come from the media ratio through `perPageFor()`. A new `Ratio` needs a decision there.
 - Only the service with key `design` has the 9:16 / 4:5 toggle, backed by `mediaByFormat`. The two sets must never mix.

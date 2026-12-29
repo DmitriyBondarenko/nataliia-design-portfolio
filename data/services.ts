@@ -24,8 +24,11 @@ export type MediaItem = {
 };
 
 export type ServiceItem = {
+  /** Also the link that opens this service: nb-design.com.ua/#<key>. */
   key: string;
   title: string;
+  /** Price shown on the closed card. Keep in step with `prices`. */
+  priceHint: string;
   includes: string[];
   prices: PriceRow[];
   packagesTitle?: string;
@@ -90,6 +93,7 @@ export const SERVICE_TABS: ServiceTab[] = [
       {
         key: "design",
         title: "Дизайн",
+        priceHint: "креатив 450 грн",
         includes: [
           "Аналіз ніші",
           "Розробка візуальної концепції",
@@ -132,6 +136,7 @@ export const SERVICE_TABS: ServiceTab[] = [
       {
         key: "insta",
         title: "Упаковка Instagram",
+        priceHint: "від 2 900 грн",
         includes: [
           "Аналіз конкурентів для створення унікального візуалу",
           "Підбір шрифтів та палітри кольорів",
@@ -154,6 +159,7 @@ export const SERVICE_TABS: ServiceTab[] = [
       {
         key: "decks",
         title: "Презентації",
+        priceHint: "від 150 грн / слайд",
         includes: [
           "Аналіз ніші",
           "Розробка візуальної концепції",
@@ -182,6 +188,7 @@ export const SERVICE_TABS: ServiceTab[] = [
       {
         key: "basic",
         title: "Базовий монтаж",
+        priceHint: "від 11$",
         includes: [
           "Нарізка, видалення пауз та зведення матеріалу",
           "Базова кольорокорекція",
@@ -200,6 +207,7 @@ export const SERVICE_TABS: ServiceTab[] = [
       {
         key: "dynamic",
         title: "Динамічний монтаж / Відеокреатив",
+        priceHint: "від 25$",
         includes: [
           "Динамічна нарізка, видалення пауз, кольорокорекція, переходи",
           "Увага до Hook-ефекту (зачеплення уваги в перші 3 секунди)",
@@ -224,6 +232,7 @@ export const SERVICE_TABS: ServiceTab[] = [
       {
         key: "motion",
         title: "Motion",
+        priceHint: "від 50$",
         includes: [
           "Складна моушн-анімація та елементи графіки в After Effects",
           "Анімовані графічні елементи та інтерфейси",
